@@ -11,3 +11,4 @@
 ```
     wails build -clean
 ```
+#### 或者从releas页面直接下载
