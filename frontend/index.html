@@ -1,0 +1,206 @@
+<!doctype html>
+<html lang="zh-CN">
+    <head>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+        <title>全电发票明细提取工具</title>
+        <style>
+            * {
+                box-sizing: border-box;
+                margin: 0;
+                padding: 0;
+            }
+            body {
+                font-family:
+                    -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
+                    "Microsoft YaHei", sans-serif;
+                background-color: #f4f6f9;
+                color: #333;
+                padding: 20px;
+                height: 100vh;
+                display: flex;
+                flex-direction: column;
+                gap: 16px;
+            }
+
+            /* 拖拽区域（必须声明 --wails-drop-target: drop） */
+            #drop-zone {
+                --wails-drop-target: drop;
+                border: 2px dashed #94a3b8;
+                border-radius: 10px;
+                background-color: #ffffff;
+                padding: 28px;
+                text-align: center;
+                cursor: pointer;
+                transition: all 0.2s ease;
+            }
+            #drop-zone:hover,
+            #drop-zone.drag-active {
+                border-color: #2563eb;
+                background-color: #eff6ff;
+            }
+            #drop-zone h3 {
+                font-size: 16px;
+                color: #1e293b;
+                margin-bottom: 6px;
+            }
+            #drop-zone p {
+                font-size: 13px;
+                color: #64748b;
+            }
+
+            /* 工具栏 */
+            .toolbar {
+                display: flex;
+                justify-content: space-between;
+                align-items: center;
+                background: #fff;
+                padding: 12px 16px;
+                border-radius: 8px;
+                box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
+            }
+            
+            .status-text strong {
+                color: #2563eb;
+            }
+            .btn-group {
+                display: flex;
+                gap: 10px;
+            }
+            button {
+                padding: 8px 16px;
+                border: none;
+                border-radius: 6px;
+                font-size: 14px;
+                cursor: pointer;
+                font-weight: 500;
+                transition: opacity 0.2s;
+            }
+            button:disabled {
+                opacity: 0.5;
+                cursor: not-allowed;
+            }
+            .btn-clear {
+                background-color: #e2e8f0;
+                color: #334155;
+            }
+            .btn-clear:hover:not(:disabled) {
+                background-color: #cbd5e1;
+            }
+            .btn-export {
+                background-color: #16a34a;
+                color: #fff;
+            }
+            .btn-export:hover:not(:disabled) {
+                background-color: #15803d;
+            }
+
+            /* 预览表格容器 */
+            .table-container {
+                flex: 1;
+                background: #fff;
+                border-radius: 8px;
+                box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
+                overflow: auto;
+            }
+            table {
+                width: 100%;
+                border-collapse: collapse;
+                font-size: 13px;
+                white-space: nowrap;
+            }
+            thead {
+                position: sticky;
+                top: 0;
+                background-color: #f8fafc;
+                z-index: 1;
+            }
+            th,
+            td {
+                padding: 10px 12px;
+                text-align: left;
+                border-bottom: 1px solid #e2e8f0;
+            }
+            th {
+                font-weight: 600;
+                color: #475569;
+            }
+            tbody tr:hover {
+                background-color: #f1f5f9;
+            }
+            .num {
+                text-align: right;
+                font-variant-numeric: tabular-nums;
+            }
+            .empty-tip {
+                text-align: center;
+                padding: 60px 0;
+                color: #94a3b8;
+            }
+        </style>
+    </head>
+    <body>
+        <div id="drop-zone">
+            <h3>将发票文件（XML / .zip / 文件夹）拖拽到此处，或点击选择文件</h3>
+            <p>支持一次批量拖入多张发票</p>
+        </div>
+
+        <div class="toolbar">
+            <div class="status-text" id="status-text">
+                当前已提取 <strong>0</strong> 条商品明细
+            </div>
+            <div class="btn-group">
+                <button class="btn-clear" id="btn-clear" disabled>
+                    清空列表
+                </button>
+                <button class="btn-export" id="btn-export" disabled>
+                    导出为 Excel
+                </button>
+            </div>
+            <div
+                id="error-banner"
+                style="
+                    display: none;
+                    background: #fef2f2;
+                    border: 1px solid #fecaca;
+                    color: #b91c1c;
+                    padding: 10px 14px;
+                    border-radius: 6px;
+                    font-size: 13px;
+                "
+            >
+                <strong>操作失败：</strong><span id="error-msg"></span>
+            </div>
+        </div>
+
+        <div class="table-container">
+            <table>
+                <thead>
+                    <tr>
+                        <th>#</th>
+                        <th>发票号码</th>
+                        <th>开票日期</th>
+                        <th>项目名称</th>
+                        <th>规格型号</th>
+                        <th>单位</th>
+                        <th class="num">数量</th>
+                        <th class="num">单价</th>
+                        <th class="num">金额</th>
+                        <th class="num">税率</th>
+                        <th class="num">税额</th>
+                        <th>销售方名称</th>
+                    </tr>
+                </thead>
+                <tbody id="table-body">
+                    <tr>
+                        <td colspan="12" class="empty-tip">
+                            暂无数据，请先添加发票文件
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <script type="module" src="./src/main.js"></script>
+    </body>
+</html>
